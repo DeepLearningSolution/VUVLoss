@@ -18,7 +18,7 @@ torch.manual_seed(0)
 np.random.seed(0)
 
 from torchvision import datasets, models, transforms
-import torchaudio
+import soundfile as sf
 
 
 class CleanNoisyPairDataset(Dataset):
@@ -64,9 +64,10 @@ class CleanNoisyPairDataset(Dataset):
 
     def __getitem__(self, n):
         fileid = self.files[n]
-        clean_audio, sample_rate = torchaudio.load(fileid[0])
-        noisy_audio, sample_rate = torchaudio.load(fileid[1])
-        clean_audio, noisy_audio = clean_audio.squeeze(0), noisy_audio.squeeze(0)
+        clean_np, sample_rate = sf.read(fileid[0], dtype='float32')
+        noisy_np, sample_rate = sf.read(fileid[1], dtype='float32')
+        clean_audio = torch.from_numpy(clean_np)
+        noisy_audio = torch.from_numpy(noisy_np)
         assert len(clean_audio) == len(noisy_audio)
 
         crop_length = int(self.crop_length_sec * sample_rate)
